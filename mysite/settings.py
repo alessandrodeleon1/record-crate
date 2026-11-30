@@ -99,8 +99,8 @@ DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.mysql",
         "NAME": "recordcrate",
-        "USER": "sudo_user",
-        "PASSWORD": "sudo",
+        "USER": "root",
+        "PASSWORD": "super_user",
         "HOST": "localhost",
         "PORT": "3306",
     }

@@ -9,7 +9,8 @@
 </nav>
 <section>
 
-{% if order.shipping_status == "cart" and order.placed_by_user_id_id == request.user.pk %}
+{% if buyer %}
+  {% if order.shipping_status == "cart" %}
 
   <h2>Your Cart</h2>
   <h3>Total ${{ total }}</h3>
@@ -36,11 +37,11 @@
     <p>Your cart is empty.</p>
   {% endif %}
 
-{% elif order.shipping_status == "pending" %}
-  <p>Your order has been placed and is pending.</p>
+  {% elif order.shipping_status == "pending" %}
+    <p>Your order has been placed and is pending.</p>
+  {% endif %}
 {% endif %}
 
-{% if line_items %}
 {% for item in line_items %}
 <div>
   <p>Status: {{ order.shipping_status }}</p>
@@ -50,9 +51,14 @@
   <p>{{ item.item_id.physical_format }}</p>
   <a href="{% url 'recordcrate:item_detail' item.item_id.item_id %}"><p>Item Page</p></a>
   <a href="{% url 'recordcrate:release_detail' item.item_id.release_id.pk %}"><p>Release Page</p></a>
+  {% if buyer and order.shipping_status == "cart" %}
+  <form method="POST" action="{% url 'recordcrate:remove_from_cart' item.item_id.item_id %}">
+    {% csrf_token %}
+    <button type="submit">Remove from cart</button>
+  </form>
+  {% endif %}
   <br>
 </div>
 {% endfor %}
-{% endif %}
 </section>
 {% endblock %}

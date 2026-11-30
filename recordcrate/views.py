@@ -220,6 +220,7 @@ def order_detail(request, user_id, order_id):
     profile_user = get_object_or_404(AuthUser, pk=user_id)
     total = sum(li.item_id.price or 0 for li in line_items)
     items = line_items.count()
+    buyer = request.user.pk == order.placed_by_user_id_id
     return render(
         request,
         "order_detail.html",
@@ -229,6 +230,7 @@ def order_detail(request, user_id, order_id):
             "line_items": line_items,
             "total": total,
             "items": items,
+            "buyer": buyer,
         },
     )
 
@@ -294,7 +296,7 @@ def place_order(request, user_id, order_id):
             pk=order.pk
         ).delete()
 
-    messages.success(request, "Your order has been placed!")
+    messages.success(request, "Your order has been placed.")
 
     return redirect(
         "recordcrate:order_detail",
@@ -421,6 +423,31 @@ def add_to_cart(request, item_id):
 
     messages.success(request, "Added to cart.")
     return redirect("recordcrate:listings")
+
+@login_required(login_url="recordcrate:login")
+@require_POST
+def remove_from_cart(request, item_id):
+    
+    # the Order/cart the item belongs to
+    order = get_object_or_404(Orders,
+        placed_by_user_id=request.user.pk,
+        shipping_status="cart",
+        order_item__item_id=item_id,
+    )
+    
+    Order_Item.objects.filter(
+        order_id=order,
+        item_id=item_id,
+    ).delete()
+        
+    if not order.order_item_set.exists():
+        order.delete()
+        messages.success(request, "Item removed from cart. Cart is now empty.")
+        return redirect("recordcrate:order_list", request.user.pk)
+        
+    messages.success(request, "Item removed from your cart.")
+    
+    return redirect("recordcrate:order_detail", request.user.pk, order.pk)
 
 
 @login_required(login_url="recordcrate:login")
