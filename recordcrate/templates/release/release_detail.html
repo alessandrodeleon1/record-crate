@@ -1,69 +1,72 @@
 {% extends "base.html" %}
 
+{% block title %}{{ release.title }}{% endblock %}
+
 {% block content %}
-<nav class="breadcrumb">
-  <a href="{% url 'recordcrate:homepage' %}">Home</a> &rsaquo;
-  <a href="{% url 'recordcrate:listings' %}">Listings</a> &rsaquo;
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="{% url 'recordcrate:homepage' %}">Home</a> <span aria-hidden="true">/</span>
+  <a href="{% url 'recordcrate:releases' %}">Releases</a> <span aria-hidden="true">/</span>
   <span>{{ release.title }}</span>
 </nav>
 
-<article class="release-detail">
-  <header>
-    <h1>{{ release.title }}</h1>
-    <p class="artist">
-      {% if release.artist %}
-        <a href="{% url 'recordcrate:artist_releases' release.artist %}">{{ release.artist }}</a>
+<article class="detail-layout">
+  <div class="cover cover-lg" aria-hidden="true"><span>{{ release.title|first|upper }}</span></div>
+
+  <div class="detail-main">
+    <header>
+      <p class="eyebrow">Release</p>
+      <h1>{{ release.title }}</h1>
+      <p class="artist-line">
+        {% if release.artist %}
+          <a href="{% url 'recordcrate:artist_releases' release.artist %}">{{ release.artist }}</a>
+        {% else %}
+          Unknown artist
+        {% endif %}
+      </p>
+    </header>
+
+    <dl class="meta-list">
+      <div><dt>Year</dt><dd>{{ release.year|default:"Unknown" }}</dd></div>
+      <div><dt>Label</dt><dd>{{ release.label|default:"Unknown" }}</dd></div>
+      <div><dt>Genre</dt><dd>{{ release.genre|default:"Unknown" }}</dd></div>
+    </dl>
+
+    <section class="panel-inline">
+      <h2>Copies</h2>
+      {% if copies %}
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Format</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+              {% for copy in copies %}
+              <tr>
+                <td>{{ copy.physical_format }}</td>
+                <td>{% if copy.for_sale %}<span class="status status-arrived">For sale · ${{ copy.price }}</span>{% else %}<span class="status">Not for sale</span>{% endif %}</td>
+                <td class="num"><a href="{% url 'recordcrate:item_detail' copy.item_id %}">Details →</a></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
       {% else %}
-        Unknown artist
+        <p class="empty-state">No copies listed for this release yet.</p>
       {% endif %}
-    </p>
-  </header>
+    </section>
 
-  <dl class="item-meta">
-    <div>
-      <dt>Year</dt>
-      <dd>{{ release.year|default:"Unknown" }}</dd>
-    </div>
-    <div>
-      <dt>Label</dt>
-      <dd>{{ release.label|default:"Unknown" }}</dd>
-    </div>
-    <div>
-      <dt>Genre</dt>
-      <dd>{{ release.genre|default:"Unknown" }}</dd>
-    </div>
-  </dl>
-
-  <section>
-    <h2>Copies</h2>
-    {% if copies %}
-      <table>
-        <thead>
-          <tr>
-            <th>Format</th>
-            <th>View</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for copy in copies %}
-          <tr>
-            <td>{{ copy.physical_format }}</td>
-            <td><a href="{% url 'recordcrate:item_detail' copy.item_id %}">Details</a></td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    {% else %}
-      <p>No copies listed for this release.</p>
-    {% endif %}
-  </section>
+    <section class="panel-inline">
+      <h2>Own a copy?</h2>
+      {% if user.is_authenticated %}
+        <form method="post" class="inline-form">
+          {% csrf_token %}
+          {{ form.physical_format.label_tag }}
+          {{ form.physical_format }}
+          <button type="submit">Add to my collection</button>
+          {% for error in form.physical_format.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        </form>
+      {% else %}
+        <p><a href="{% url 'recordcrate:login' %}">Log in</a> to add a copy to your collection.</p>
+      {% endif %}
+    </section>
+  </div>
 </article>
-
-<h2>Own a copy of this release?</h2>
-    <form method="POST">
-        {% csrf_token %}
-        <label for="physical_format">Physical format of copy</label>
-        <input name="physical_format" type="text" required>
-        <button type="submit">Add copy to collection</button>
-    </form>
 {% endblock %}

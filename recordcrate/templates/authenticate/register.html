@@ -1,12 +1,18 @@
-{% extends 'base.html' %}
+{% extends "base.html" %}
 
-{% block title %}Register{% endblock %}
+{% block title %}Sign up{% endblock %}
 
 {% block content %}
-    <h1>Register as a user</h1>
-    <form action="{% url 'recordcrate:register' %}" method="POST">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit">Submit</button>
-    </form>
+<div class="form-card">
+  <h1>Create your account</h1>
+  <p class="subtle">Start collecting and selling in a minute.</p>
+  <form method="post" action="{% url 'recordcrate:register' %}" class="stacked-form">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="form-actions">
+      <button type="submit">Sign up</button>
+    </div>
+  </form>
+  <p class="form-footer">Already registered? <a href="{% url 'recordcrate:login' %}">Log in</a></p>
+</div>
 {% endblock %}

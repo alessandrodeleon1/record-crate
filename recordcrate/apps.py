@@ -2,4 +2,5 @@ from django.apps import AppConfig
 
 
 class RecordcrateConfig(AppConfig):
-    name = 'recordcrate'
+    name = "recordcrate"
+    verbose_name = "RecordCrate"

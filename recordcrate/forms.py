@@ -1,33 +1,40 @@
 from django import forms
+from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import UserCreationForm
-from django.contrib.auth.models import User as DjangoUser
-from recordcrate.models import AuthUser, Release, Item
+
+from .models import Item, Release
+
+User = get_user_model()
 
 
 class CustomUserCreationForm(UserCreationForm):
-    city = forms.CharField(required=False, label="City")
-    address = forms.CharField(required=False, label="Address")
-
     class Meta(UserCreationForm.Meta):
-        model = DjangoUser
+        model = User
         fields = UserCreationForm.Meta.fields + ("email",)
 
-    def save(self, commit=True):
-        # Save the Django auth user first
-        return super().save(commit=commit)
 
 class ReleaseCreationForm(forms.ModelForm):
-    class Meta :
+    class Meta:
         model = Release
-        exclude = ['release_id']
-
+        exclude = ["release_id"]
         labels = {
-            'title': "Title",
-            'genre': "Genre",
-            'year': "Year",
-            'artist': "Artist",
-            'label': "Label",
+            "title": "Title",
+            "genre": "Genre",
+            "year": "Year",
+            "artist": "Artist",
+            "label": "Label",
         }
+
+
+class CopyForm(forms.ModelForm):
+    """Adds a copy of a release to the user's collection."""
+
+    class Meta:
+        model = Item
+        fields = ["physical_format"]
+        labels = {"physical_format": "Physical format of copy"}
+
+
 class SellItemForm(forms.ModelForm):
     class Meta:
         model = Item
@@ -35,4 +42,13 @@ class SellItemForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields["price"].required = True
         self.fields["condition"].required = True
+
+
+class PlaceOrderForm(forms.Form):
+    shipping_address = forms.CharField(
+        max_length=50,
+        label="Shipping address",
+        widget=forms.TextInput(attrs={"placeholder": "Enter your shipping address"}),
+    )

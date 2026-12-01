@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 
-{% block title %}Sell {{ item.release_id.title }}{% endblock %}
+{% block title %}Sell {{ item.release.title|default:"item" }}{% endblock %}
 
 {% block content %}
-<h1>Sell {{ item.release_id.title }}</h1>
-<p>{{ item.physical_format }}</p>
+<h1>Sell {{ item.release.title|default:"this copy" }}</h1>
+<p class="subtle">{{ item.physical_format }}</p>
 
-<form method="POST">
+<form method="post" class="stacked-form">
   {% csrf_token %}
   {{ form.as_p }}
   <button type="submit">List for sale</button>

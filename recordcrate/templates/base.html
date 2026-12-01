@@ -1,43 +1,63 @@
 {% load static %}
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>{% block title %}{% endblock %}</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>{% block title %}RecordCrate{% endblock %} · RecordCrate</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%2314171c'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23e8590c'/%3E%3C/svg%3E">
   <link href="{% static 'css/recordcrate.css' %}" rel="stylesheet">
 </head>
 <body>
 
-    <header>
-        {% block nav %}
-        <nav id="navbar">
-            <ul>
-                <li><a href="{% url 'recordcrate:homepage' %}">RecordCrate</a></li>
-                <li><a href="{% url 'recordcrate:releases' %}">Releases</a></li>
-                <li><a href="{% url 'recordcrate:listings' %}">Listings</a></li>
-                <!-- if logged in, show -->
-                {% if user.is_authenticated %}
-                    <li><a href="{% url 'recordcrate:create_release' %}">Create Release</a></li>
-                    <li><a href="{% url 'recordcrate:user_profile' user.pk %}">Profile</a></li>
-                    <li>
-                    <form action="{% url 'recordcrate:logout' %}" method="POST">
-                        {% csrf_token %}
-                    <button>Logout</button>
-                    </form>
-                    </li>
-                {% else %}
-                <li><a href="{% url 'recordcrate:login' %}">Login</a></li>
-                <li><a href="{% url 'recordcrate:register' %}">Register</a></li>
-                {% endif %}
+  <header class="site-header">
+    {% block nav %}
+    {% with page=request.resolver_match.url_name %}
+    <nav id="navbar" aria-label="Main">
+      <ul class="nav-inner">
+        <li><a class="brand" href="{% url 'recordcrate:homepage' %}">RecordCrate</a></li>
+        <li><a href="{% url 'recordcrate:releases' %}" {% if page == 'releases' or page == 'release_detail' or page == 'artist_releases' %}aria-current="page"{% endif %}>Releases</a></li>
+        <li><a href="{% url 'recordcrate:listings' %}" {% if page == 'listings' or page == 'item_detail' %}aria-current="page"{% endif %}>Marketplace</a></li>
+        {% if user.is_authenticated %}
+          <li><a href="{% url 'recordcrate:create_release' %}" {% if page == 'create_release' %}aria-current="page"{% endif %}>Add release</a></li>
+          <li class="nav-end"><a href="{% url 'recordcrate:cart' %}" {% if page == 'cart' %}aria-current="page"{% endif %}>Cart</a></li>
+          <li><a href="{% url 'recordcrate:order_list' user.pk %}" {% if page == 'order_list' or page == 'order_detail' %}aria-current="page"{% endif %}>Orders</a></li>
+          <li><a href="{% url 'recordcrate:user_profile' user.pk %}" {% if page == 'user_profile' or page == 'my_collection' or page == 'my_listings' %}aria-current="page"{% endif %}>{{ user.username }}</a></li>
+          <li>
+            <form action="{% url 'recordcrate:logout' %}" method="post">
+              {% csrf_token %}
+              <button type="submit" class="nav-logout">Log out</button>
+            </form>
+          </li>
+        {% else %}
+          <li class="nav-end"><a href="{% url 'recordcrate:login' %}" {% if page == 'login' %}aria-current="page"{% endif %}>Log in</a></li>
+          <li><a class="nav-cta" href="{% url 'recordcrate:register' %}">Sign up</a></li>
+        {% endif %}
+      </ul>
+    </nav>
+    {% endwith %}
+    {% endblock nav %}
+  </header>
 
-				<!--- TODO: needs more links--!>
-			</ul>
-        </nav>
-        {% endblock nav %}
-    </header>
+  <main id="content">
+    {% if messages %}
+      <ul class="messages" role="status">
+        {% for message in messages %}
+          <li class="message message-{{ message.tags }}">{{ message }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
 
-  <div id="content">
     {% block content %}
     {% endblock %}
-  </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span>RecordCrate · Buy, sell and collect physical records</span>
+    </div>
+  </footer>
 </body>
 </html>
