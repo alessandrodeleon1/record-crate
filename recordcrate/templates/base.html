@@ -31,8 +31,8 @@
             </form>
           </li>
         {% else %}
-          <li class="nav-end"><a href="{% url 'recordcrate:login' %}" {% if page == 'login' %}aria-current="page"{% endif %}>Log in</a></li>
-          <li><a class="nav-cta" href="{% url 'recordcrate:register' %}">Sign up</a></li>
+          <li class="nav-end"><a href="{% url 'recordcrate:login' %}" {% if page == 'login' %}aria-current="page"{% endif %}>Login</a></li>
+          <li><a class="nav-cta" href="{% url 'recordcrate:register' %}">Register</a></li>
         {% endif %}
       </ul>
     </nav>

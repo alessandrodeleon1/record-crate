@@ -15,6 +15,7 @@ DEFAULT_PASSWORD = "test-pass-123"
 
 # ---------------------------------------------------------------- helpers
 
+
 def page_url(name):
     return {
         "home": reverse("recordcrate:homepage"),
@@ -35,17 +36,18 @@ def user_named(context, username):
 def make_copy(context, title, fmt, username, for_sale, price):
     release = Release.objects.get(title=title)
     item = Item.objects.create(
-        release_id=release,
+        release=release,
         physical_format=fmt,
         for_sale=for_sale,
         price=price,
     )
-    Owns.objects.create(user_id=user_named(context, username), item_id=item)
+    Owns.objects.create(owner=user_named(context, username), item=item)
     context.items[title] = item
     return item
 
 
 # ---------------------------------------------------------------- given
+
 
 @given("the catalog is empty")
 def step_empty_catalog(context):
@@ -68,7 +70,9 @@ def step_copy(context, title, fmt, username):
     make_copy(context, title, fmt, username, for_sale=False, price=Decimal("0.00"))
 
 
-@given('a copy of "{title}" in "{fmt}" format listed for sale at {price} owned by "{username}"')
+@given(
+    'a copy of "{title}" in "{fmt}" format listed for sale at {price} owned by "{username}"'
+)
 def step_copy_for_sale(context, title, fmt, price, username):
     make_copy(context, title, fmt, username, for_sale=True, price=Decimal(price))
 
@@ -81,6 +85,7 @@ def step_logged_in(context, username):
 
 
 # ---------------------------------------------------------------- when: browsing
+
 
 @when("I visit the home page")
 def step_visit_home(context):
@@ -140,6 +145,7 @@ def step_click_random(context):
 
 # ---------------------------------------------------------------- when: cart and sales
 
+
 @when('I add "{title}" to my cart')
 def step_add_to_cart(context, title):
     item = context.items[title]
@@ -176,6 +182,7 @@ def step_list_for_sale(context, title, price):
 
 # ---------------------------------------------------------------- when: releases
 
+
 @when('I create a release titled "{title}" by "{artist}"')
 def step_create_release(context, title, artist):
     context.response = context.client.post(
@@ -194,6 +201,7 @@ def step_add_copy(context, title, fmt):
 
 
 # ---------------------------------------------------------------- when: accounts
+
 
 @when('I register with username "{username}" and password "{password}"')
 def step_register(context, username, password):
@@ -217,6 +225,7 @@ def step_logout(context):
 
 
 # ---------------------------------------------------------------- then: responses
+
 
 @then("I should see the status code {code:d}")
 def step_status_code(context, code):
@@ -247,18 +256,25 @@ def step_redirected_to_page(context, page):
     response = context.response
     assert response.status_code == 302, f"expected redirect, got {response.status_code}"
     expected = page_url(page)
-    assert response.url.startswith(expected), f"redirected to {response.url}, expected {expected}"
+    assert response.url.startswith(
+        expected
+    ), f"redirected to {response.url}, expected {expected}"
 
 
 @then('I should be redirected to the detail page for "{title}"')
 def step_redirected_to_release(context, title):
     release = Release.objects.get(title=title)
     expected = reverse("recordcrate:release_detail", args=[release.release_id])
-    assert context.response.status_code == 302, f"expected redirect, got {context.response.status_code}"
-    assert context.response.url == expected, f"redirected to {context.response.url}, expected {expected}"
+    assert (
+        context.response.status_code == 302
+    ), f"expected redirect, got {context.response.status_code}"
+    assert (
+        context.response.url == expected
+    ), f"redirected to {context.response.url}, expected {expected}"
 
 
 # ---------------------------------------------------------------- then: session and users
+
 
 @then("I should be logged in")
 def step_is_logged_in(context):
@@ -277,6 +293,7 @@ def step_user_exists(context, username):
 
 # ---------------------------------------------------------------- then: database
 
+
 @then("no cart should exist")
 def step_no_cart(context):
     assert not Orders.objects.filter(shipping_status="cart").exists(), "a cart exists"
@@ -286,12 +303,12 @@ def step_no_cart(context):
 def step_cart_contains(context, title):
     item = context.items[title]
     order = Orders.objects.filter(
-        placed_by_user_id=context.current_user, shipping_status="cart"
+        placed_by=context.current_user, shipping_status="cart"
     ).first()
     assert order is not None, "no cart found for the logged-in user"
-    assert Order_Item.objects.filter(order_id=order, item_id=item).exists(), (
-        f"'{title}' is not in the cart"
-    )
+    assert Order_Item.objects.filter(
+        order=order, item=item
+    ).exists(), f"'{title}' is not in the cart"
 
 
 @then('the copy of "{title}" should be for sale')
@@ -318,13 +335,13 @@ def step_copy_price_check(context, title, price):
 @then('I should own a copy of "{title}" in "{fmt}" format')
 def step_owns_copy(context, title, fmt):
     exists = Owns.objects.filter(
-        user_id=context.current_user,
-        item_id__release_id__title=title,
-        item_id__physical_format=fmt,
+        owner=context.current_user,
+        item__release__title=title,
+        item__physical_format=fmt,
     ).exists()
     assert exists, f"no '{fmt}' copy of '{title}' owned by the current user"
 
 
 @then('no copies of "{title}" should exist')
 def step_no_copies(context, title):
-    assert not Item.objects.filter(release_id__title=title).exists(), "copies exist"
+    assert not Item.objects.filter(release__title=title).exists(), "copies exist"
