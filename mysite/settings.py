@@ -31,9 +31,7 @@ def env_list(name, default):
 # --- Security -------------------------------------------------------------
 
 # Set DJANGO_SECRET_KEY in any real deployment. The fallback is for local dev only.
-SECRET_KEY = os.environ.get(
-    "DJANGO_SECRET_KEY", "django-insecure-dev-only-change-me"
-)
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "django-insecure-dev-only-change-me")
 
 DEBUG = env_bool("DJANGO_DEBUG", True)
 
@@ -51,8 +49,8 @@ ALLOWED_HOSTS = env_list(
 CSRF_TRUSTED_ORIGINS = env_list(
     "DJANGO_CSRF_TRUSTED_ORIGINS",
     [
-        "http://localhost:8000",
-        "http://127.0.0.1:8000",
+        "http://localhost:8000",  # Local
+        "http://127.0.0.1:8000",  # Local
         "http://100.82.229.113:8000",
         "https://*.ts.net",
         "http://*.ts.net",
@@ -130,7 +128,9 @@ else:
 # --- Auth -----------------------------------------------------------------
 
 AUTH_PASSWORD_VALIDATORS = [
-    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
+    {
+        "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"
+    },
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
