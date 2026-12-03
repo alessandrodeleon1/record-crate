@@ -6,7 +6,7 @@ from django.db import models
 
 
 class Release(models.Model):
-    """An album/title in the catalogue (not a physical copy)."""
+    """An album/title in the catalog (not a physical copy)."""
 
     release_id = models.AutoField(primary_key=True)
     title = models.CharField(max_length=50)

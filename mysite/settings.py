@@ -117,8 +117,8 @@ else:
         "default": {
             "ENGINE": "django.db.backends.mysql",
             "NAME": os.environ.get("DB_NAME", "recordcrate"),
-            "USER": os.environ.get("DB_USER", "sudo_user"),
-            "PASSWORD": os.environ.get("DB_PASSWORD", "sudo"),
+            "USER": os.environ.get("DB_USER", "root"),
+            "PASSWORD": os.environ.get("DB_PASSWORD", "super_user"),
             "HOST": os.environ.get("DB_HOST", "localhost"),
             "PORT": os.environ.get("DB_PORT", "3306"),
         }

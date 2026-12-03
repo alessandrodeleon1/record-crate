@@ -80,7 +80,7 @@ def _order_totals(queryset):
     )
 
 
-# --- public catalogue -----------------------------------------------------
+# --- public catalog -----------------------------------------------------
 
 
 def index(request):

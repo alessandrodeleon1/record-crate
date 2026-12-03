@@ -9,7 +9,7 @@ urlpatterns = [
     path("", views.index, name="homepage"),
     path("random/", views.random_release, name="random_release"),
 
-    # catalogue
+    # catalog
     path("listings/", views.listings, name="listings"),
     path("listings/item/<int:item_id>/", views.item_detail, name="item_detail"),
     path("releases/", views.releases, name="releases"),

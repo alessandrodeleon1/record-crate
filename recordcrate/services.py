@@ -1,5 +1,5 @@
 """
-Business logic for the catalogue, cart, and orders.
+Business logic for the catalog, cart, and orders.
 
 Views call these functions and translate the exceptions into messages or
 redirects. Keeping the rules here makes them easy to test on their own.

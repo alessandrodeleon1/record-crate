@@ -6,7 +6,7 @@ through the HTTP layer and checked against the database:
 
   Retrieval
     R1  search the listings by artist name
-    R2  filter the release catalogue by genre
+    R2  filter the release catalog by genre
     R3  show a buyer's order history with correct per-order totals
 
   Update

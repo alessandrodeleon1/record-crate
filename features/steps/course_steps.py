@@ -47,8 +47,8 @@ def make_copy(context, title, fmt, username, for_sale, price):
 
 # ---------------------------------------------------------------- given
 
-@given("the catalogue is empty")
-def step_empty_catalogue(context):
+@given("the catalog is empty")
+def step_empty_catalog(context):
     # Each scenario starts with an empty database, so nothing to do.
     pass
 

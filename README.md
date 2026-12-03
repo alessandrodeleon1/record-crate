@@ -1,6 +1,6 @@
 # RecordCrate
 
-RecordCrate is a web app for buying and selling physical records. Users catalogue the
+RecordCrate is a web app for buying and selling physical records. Users catalog the
 copies they own, list them for sale, add other people's listings to a cart, check out,
 and track orders through to delivery.
 
@@ -82,7 +82,7 @@ recordcrate/
 
 | Table        | Meaning |
 |--------------|---------|
-| `Release`    | A title in the catalogue (artist, year, label, genre). |
+| `Release`    | A title in the catalog (artist, year, label, genre). |
 | `Item`       | One physical copy of a release, with format, condition, price, and `for_sale`. |
 | `Owns`       | Who owns each copy. Every item has exactly one owner. |
 | `Orders`     | An order between one buyer and one seller. `shipping_status` is `cart`, `pending`, `shipped`, or `arrived`. |
