@@ -1,4 +1,4 @@
-name: django CI
+name: CI
 
 on:
   push:
@@ -15,15 +15,18 @@ jobs:
         python-version: ["3.14"]
 
     services:
-      mysql:
-        image: mysql:8.0
+      # MariaDB 11.4 instead of MySQL 8.0: Django 6.1 requires MySQL 8.4+, and
+      # MariaDB avoids MySQL 8.4's caching_sha2_password auth setup in CI.
+      # The app code is the same MySQL backend (ENGINE: mysql).
+      database:
+        image: mariadb:11.4
         env:
-          MYSQL_ROOT_PASSWORD: root
-          MYSQL_DATABASE: recordcrate
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: recordcrate
         ports:
           - 3306:3306
         options: >-
-          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
           --health-interval=10s
           --health-timeout=5s
           --health-retries=10
@@ -56,16 +59,6 @@ jobs:
 
       - name: Install Python dependencies
         run: pip install -r requirements.txt
-
-      - name: Wait for MySQL
-        run: |
-          for i in $(seq 1 30); do
-            if mysqladmin ping -h 127.0.0.1 -P 3306 -uroot -proot --silent; then
-              echo "MySQL is up"; exit 0
-            fi
-            sleep 2
-          done
-          echo "MySQL did not start"; exit 1
 
       - name: Check for missing migrations
         run: python manage.py makemigrations --check --dry-run
