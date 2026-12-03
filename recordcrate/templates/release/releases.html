@@ -3,12 +3,15 @@
 {% block title %}Releases{% endblock %}
 
 {% block content %}
-<section class="listings-header">
-  <h1>All releases</h1>
+<header class="page-header">
+  <div>
+    <h1>Releases</h1>
+    <p class="result-count">{{ releases|length }} release{{ releases|length|pluralize }}</p>
+  </div>
 
-  <form method="GET" action="{% url 'recordcrate:releases' %}">
-    <input type="text" name="q" value="{{ query }}" placeholder="Search artists, titles, labels...">
-    <select name="genre">
+  <form method="get" action="{% url 'recordcrate:releases' %}" class="toolbar">
+    <input type="search" name="q" value="{{ query }}" placeholder="Search artists, titles, labels…" aria-label="Search">
+    <select name="genre" aria-label="Genre">
       <option value="">All genres</option>
       {% for genre in genres %}
         <option value="{{ genre }}" {% if genre == selected_genre %}selected{% endif %}>{{ genre }}</option>
@@ -16,26 +19,25 @@
     </select>
     <button type="submit">Apply</button>
     {% if query or selected_genre %}
-      <a href="{% url 'recordcrate:releases' %}">Clear</a>
+      <a class="clear-link" href="{% url 'recordcrate:releases' %}">Clear</a>
     {% endif %}
   </form>
-
-  <p class="result-count">{{ releases|length }} result{{ releases|length|pluralize }}</p>
-</section>
+</header>
 
 <div class="listings-grid">
   {% for release in releases %}
-    <a class="listing-card" href="{% url 'recordcrate:release_detail' release.release_id %}">
-      <h2>{{ release.title }}</h2>
-      <p class="artist">{{ release.artist|default:"Unknown artist" }}</p>
-      <p class="meta">
-        {{ release.media_format }}
-        &middot; {{ release.year|default:"—" }}
-        &middot; {{ release.label|default:"No label" }}
-      </p>
+    <a class="listing-card listing-card-link" href="{% url 'recordcrate:release_detail' release.release_id %}">
+      <div class="cover"><span>{{ release.title|first|upper }}</span></div>
+      <div class="card-body">
+        <h2>{{ release.title }}</h2>
+        <p class="artist">{{ release.artist|default:"Unknown artist" }}</p>
+        <p class="meta">
+          {{ release.media_format|default:"Format unknown" }} · {{ release.year|default:"—" }} · {{ release.label|default:"No label" }}
+        </p>
+      </div>
     </a>
   {% empty %}
-    <p class="empty">No Releases found.</p>
+    <p class="empty-state">No releases found.</p>
   {% endfor %}
 </div>
 {% endblock %}

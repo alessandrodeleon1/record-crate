@@ -1,4 +1,4 @@
-Feature: Browsing the catalogue
+Feature: Browsing the catalog
 
   Scenario: Home page lists recently added releases
     Given a release "Kind of Blue" by "Miles Davis"
@@ -28,8 +28,8 @@ Feature: Browsing the catalogue
     When I click the random button
     Then I should be redirected to the detail page for "Kind of Blue"
 
-  Scenario: Random button with an empty catalogue goes to listings
-    Given the catalogue is empty
+  Scenario: Random button with an empty catalog goes to listings
+    Given the catalog is empty
     When I click the random button
     Then I should be redirected to the listings page
 

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Orders{% endblock %}
+
+{% block content %}
+{% include "user/_tabs.html" with tab_user=profile_user active="orders" %}
+
+<header class="page-header">
+  <h1>Orders</h1>
+</header>
+
+<section class="panel">
+  <h2>Purchases</h2>
+  {% if placed_orders %}
+    <div class="table-wrap">
+      <table class="orders-table">
+        <thead>
+          <tr><th>Order</th><th>Seller</th><th>Status</th><th class="num">Items</th><th class="num">Total</th></tr>
+        </thead>
+        <tbody>
+          {% for order in placed_orders %}
+          <tr>
+            <td><a href="{% url 'recordcrate:order_detail' user.pk order.pk %}">#{{ order.pk }}</a></td>
+            <td>{{ order.received_by.username|default:"a deleted user" }}</td>
+            <td><span class="status status-{{ order.shipping_status }}">{{ order.get_shipping_status_display }}</span></td>
+            <td class="num">{{ order.item_count }}</td>
+            <td class="num">${{ order.total|floatformat:2 }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="empty-state">You haven't placed any orders yet.</p>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <h2>Sales</h2>
+  {% if received_orders %}
+    <div class="table-wrap">
+      <table class="orders-table">
+        <thead>
+          <tr><th>Order</th><th>Buyer</th><th>Status</th><th class="num">Items</th><th class="num">Total</th></tr>
+        </thead>
+        <tbody>
+          {% for order in received_orders %}
+          <tr>
+            <td><a href="{% url 'recordcrate:order_detail' user.pk order.pk %}">#{{ order.pk }}</a></td>
+            <td>{{ order.placed_by.username|default:"a deleted user" }}</td>
+            <td><span class="status status-{{ order.shipping_status }}">{{ order.get_shipping_status_display }}</span></td>
+            <td class="num">{{ order.item_count }}</td>
+            <td class="num">${{ order.total|floatformat:2 }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="empty-state">You haven't made any sales yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

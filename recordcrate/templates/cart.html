@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Cart{% endblock %}
+
+{% block content %}
+{% include "user/_tabs.html" with tab_user=user active="cart" %}
+
+<header class="page-header">
+  <div>
+    <h1>Cart</h1>
+    {% if carts %}
+      <p class="result-count">{{ carts|length }} seller{{ carts|length|pluralize }} · ${{ grand_total|floatformat:2 }} total</p>
+    {% endif %}
+  </div>
+</header>
+
+{% for cart in carts %}
+<section class="panel cart-block">
+  <header class="cart-block-header">
+    <div>
+      <p class="eyebrow">Seller</p>
+      <h2>{{ cart.received_by.username|default:"a deleted user" }}</h2>
+    </div>
+    <p class="cart-block-total">{{ cart.item_count }} item{{ cart.item_count|pluralize }} · <strong>${{ cart.total|floatformat:2 }}</strong></p>
+  </header>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Record</th><th>Format</th><th class="num">Price</th><th></th></tr></thead>
+      <tbody>
+        {% for line in cart.line_items.all %}
+        <tr>
+          <td>
+            <a href="{% url 'recordcrate:item_detail' line.item.item_id %}">{{ line.item.release.title|default:"Untitled" }}</a>
+            <div class="subtle small">{{ line.item.release.artist|default:"" }}</div>
+          </td>
+          <td>{{ line.item.physical_format }}</td>
+          <td class="num">${{ line.item.price|default:"—" }}</td>
+          <td class="num">
+            <form method="post" action="{% url 'recordcrate:remove_from_cart' line.item.item_id %}">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{% url 'recordcrate:cart' %}">
+              <button type="submit" class="button-ghost">Remove</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <form method="post" action="{% url 'recordcrate:place_order' user.pk cart.pk %}" class="checkout-form">
+    {% csrf_token %}
+    <div class="field">
+      <label for="shipping-{{ cart.pk }}">Shipping address</label>
+      <input type="text" id="shipping-{{ cart.pk }}" name="shipping_address" maxlength="50" required
+             placeholder="Street, city, postcode">
+    </div>
+    <button type="submit">Place order · ${{ cart.total|floatformat:2 }}</button>
+  </form>
+</section>
+{% empty %}
+  <div class="empty-card">
+    <h2>Your cart is empty</h2>
+    <p>Find something you love in the marketplace.</p>
+    <a class="button" href="{% url 'recordcrate:listings' %}">Browse the marketplace</a>
+  </div>
+{% endfor %}
+{% endblock %}

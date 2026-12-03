@@ -1,30 +1,34 @@
 {% extends "base.html" %}
 
+{% block title %}{{ artist }}{% endblock %}
+
 {% block content %}
-<nav class="breadcrumb">
-  <a href="{% url 'recordcrate:homepage' %}">Home</a> &rsaquo;
-  <a href="{% url 'recordcrate:listings' %}">Listings</a> &rsaquo;
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="{% url 'recordcrate:homepage' %}">Home</a> <span aria-hidden="true">/</span>
   <span>{{ artist }}</span>
 </nav>
 
-<section class="artist-page">
-  <h1>{{ artist }}</h1>
-  <p class="result-count">{{ releases|length }} release{{ releases|length|pluralize }}</p>
+<header class="page-header">
+  <div>
+    <p class="eyebrow">Artist</p>
+    <h1>{{ artist }}</h1>
+    <p class="result-count">{{ releases|length }} release{{ releases|length|pluralize }}</p>
+  </div>
+</header>
 
-  {% if releases %}
-    <ul class="artist-releases">
-      {% for release in releases %}
-        <li>
-          <a href="{% url 'recordcrate:release_detail' release.release_id %}">{{ release.title }}</a>
-          <span class="meta">
-            {{ release.year|default:"—" }}
-            &middot; {{ release.label|default:"No label" }}
-          </span>
-        </li>
-      {% endfor %}
-    </ul>
-  {% else %}
-    <p class="empty">No releases found for this artist.</p>
-  {% endif %}
-</section>
+{% if releases %}
+  <div class="listings-grid">
+    {% for release in releases %}
+      <a class="listing-card listing-card-link" href="{% url 'recordcrate:release_detail' release.release_id %}">
+        <div class="cover"><span>{{ release.title|first|upper }}</span></div>
+        <div class="card-body">
+          <h2>{{ release.title }}</h2>
+          <p class="meta">{{ release.year|default:"—" }} · {{ release.label|default:"No label" }}</p>
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="empty-state">No releases found for this artist.</p>
+{% endif %}
 {% endblock %}

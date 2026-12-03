@@ -1,62 +1,81 @@
 {% extends "base.html" %}
 
+{% block title %}{{ item.release.title|default:"Item" }}{% endblock %}
+
 {% block content %}
-<nav class="breadcrumb">
-  <a href="{% url 'recordcrate:homepage' %}">Home</a> &rsaquo;
-  <a href="{% url 'recordcrate:listings' %}">Listings</a> &rsaquo;
-  <span>{{ item.release_id.title }}</span>
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="{% url 'recordcrate:homepage' %}">Home</a> <span aria-hidden="true">/</span>
+  <a href="{% url 'recordcrate:listings' %}">Marketplace</a> <span aria-hidden="true">/</span>
+  <span>{{ item.release.title|default:"Item" }}</span>
 </nav>
 
-<article class="item-detail">
-  <header class="item-header">
-    <h1>{{ item.release_id.title }}</h1>
-    <p class="artist">
-      {% if item.release_id.artist %}
-        <a href="{% url 'recordcrate:artist_releases' item.release_id.artist %}">{{ item.release_id.artist }}</a>
-      {% else %}
-        Unknown artist
-      {% endif %}
-    </p>
-  </header>
+<article class="detail-layout">
+  <div class="cover cover-lg" aria-hidden="true"><span>{{ item.release.title|default:"?"|first|upper }}</span></div>
 
-  <dl class="item-meta">
-    <div>
-      <dt>Format</dt>
-      <dd>{{ item.physical_format }}</dd>
-    </div>
-    <div>
-      <dt>Year</dt>
-      <dd>{{ item.release_id.year|default:"Unknown" }}</dd>
-    </div>
-    <div>
-      <dt>Label</dt>
-      <dd>{{ item.release_id.label|default:"Unknown" }}</dd>
-    </div>
-    <div>
-      <dt>Genre</dt>
-      <dd>{{ item.release_id.genre|default:"Unknown" }}</dd>
-    </div>
-  </dl>
+  <div class="detail-main">
+    <header>
+      <p class="eyebrow">{% if item.for_sale %}For sale{% else %}Not for sale{% endif %}</p>
+      <h1>{{ item.release.title|default:"Untitled" }}</h1>
+      <p class="artist-line">
+        {% if item.release.artist %}
+          <a href="{% url 'recordcrate:artist_releases' item.release.artist %}">{{ item.release.artist }}</a>
+        {% else %}
+          Unknown artist
+        {% endif %}
+      </p>
+    </header>
 
-  <p class="release-link">
-    <a href="{% url 'recordcrate:release_detail' item.release_id.release_id %}">View all copies of this release</a>
-  </p>
-
-  <section class="owners">
-    <h2>Owned by</h2>
-    {% if owners %}
-      <ul>
-        {% for owner in owners %}
-          <li>
-            <a href="{% url 'recordcrate:my_collection' owner.user_id.pk %}">
-              {{ owner.user_id.username }}
-            </a>
-          </li>
-        {% endfor %}
-      </ul>
-    {% else %}
-      <p>No owners recorded for this copy.</p>
+    {% if item.for_sale %}
+      <p class="price-lg">${{ item.price }}</p>
     {% endif %}
-  </section>
+
+    <div class="card-actions">
+      {% if not item.for_sale %}
+        <p class="empty-state">This copy isn't currently for sale.</p>
+      {% elif not user.is_authenticated %}
+        <a class="button" href="{% url 'recordcrate:login' %}">Log in to buy</a>
+      {% elif is_owner %}
+        <p class="subtle">You own this copy.</p>
+        <form method="post" action="{% url 'recordcrate:unlist_item' item.item_id %}">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <button type="submit" class="button-secondary">Unlist</button>
+        </form>
+      {% elif in_cart %}
+        <a class="button button-secondary" href="{% url 'recordcrate:cart' %}">In cart · View cart</a>
+      {% else %}
+        <form method="post" action="{% url 'recordcrate:add_to_cart' item.item_id %}">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <button type="submit">Add to cart</button>
+        </form>
+      {% endif %}
+    </div>
+
+    <dl class="meta-list">
+      <div><dt>Condition</dt><dd>{{ item.get_condition_display|default:"Not given" }}</dd></div>
+      <div><dt>Format</dt><dd>{{ item.physical_format }}</dd></div>
+      <div><dt>Year</dt><dd>{{ item.release.year|default:"Unknown" }}</dd></div>
+      <div><dt>Label</dt><dd>{{ item.release.label|default:"Unknown" }}</dd></div>
+      <div><dt>Genre</dt><dd>{{ item.release.genre|default:"Unknown" }}</dd></div>
+    </dl>
+
+    {% if item.release %}
+      <p><a href="{% url 'recordcrate:release_detail' item.release.release_id %}">See all copies of this release →</a></p>
+    {% endif %}
+
+    <section class="panel-inline">
+      <h2>Owned by</h2>
+      {% if owners %}
+        <ul class="plain-list">
+          {% for ownership in owners %}
+            <li><a href="{% url 'recordcrate:my_collection' ownership.owner.pk %}">{{ ownership.owner.username }}</a></li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="subtle">No owner recorded for this copy.</p>
+      {% endif %}
+    </section>
+  </div>
 </article>
 {% endblock %}

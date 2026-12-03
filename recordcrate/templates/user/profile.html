@@ -1,14 +1,32 @@
 {% extends "base.html" %}
 
-{% block title %}Profile{% endblock %}
-
+{% block title %}{{ current_user.username }}{% endblock %}
 
 {% block content %}
-    <nav class="profilebar">
-       <ul>
-           <li><a href="{% url 'recordcrate:my_listings' current_user.pk %}">Active Listings</a></li>
-           <li><a href="{% url 'recordcrate:my_collection' current_user.pk %}">Collection</a></li>
-       </ul>
-    </nav>
-<h1>{{current_user.username}}'s profile</h1>
+{% include "user/_tabs.html" with tab_user=current_user active="profile" %}
+
+<section class="profile-header">
+  <div class="avatar" aria-hidden="true">{{ current_user.username|first|upper }}</div>
+  <div>
+    <h1>{{ current_user.username }}</h1>
+    <p class="subtle">Member since {{ current_user.date_joined|date:"F Y" }}</p>
+  </div>
+</section>
+
+<div class="stat-grid">
+  <a class="stat" href="{% url 'recordcrate:my_collection' current_user.pk %}">
+    <span class="stat-value">{{ collection_count }}</span>
+    <span class="stat-label">Records in collection</span>
+  </a>
+  <a class="stat" href="{% url 'recordcrate:my_listings' current_user.pk %}">
+    <span class="stat-value">{{ listing_count }}</span>
+    <span class="stat-label">Active listings</span>
+  </a>
+  {% if request.user.pk == current_user.pk %}
+  <a class="stat" href="{% url 'recordcrate:order_list' current_user.pk %}">
+    <span class="stat-value">{{ order_count }}</span>
+    <span class="stat-label">Orders</span>
+  </a>
+  {% endif %}
+</div>
 {% endblock %}

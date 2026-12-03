@@ -1,27 +1,40 @@
 {% extends "base.html" %}
 
-{% block title %}{{ profile_user.username }}'s Collection{% endblock %}
+{% block title %}{{ profile_user.username }}'s collection{% endblock %}
 
 {% block content %}
-  <h2>{{ profile_user.username }}'s Personal Collection</h2>
-  
-  <div class="listings-container">
-    {% for ownership in collection_items %}
-      <div class="listing-card">
-        <h3>{{ ownership.item_id.release_id.title|default:"Untitled" }}</h3>
-        <p><strong>Artist:</strong> {{ ownership.item_id.release_id.artist|default:"Unknown artist" }}</p>
-        <p>
-          <strong>Format:</strong> {{ ownership.item_id.physical_format }} 
-          · <strong>Year:</strong> {{ ownership.item_id.release_id.year|default:"—" }}
-          · <strong>Label:</strong> {{ ownership.item_id.release_id.label|default:"No label" }}
-        </p>
-        {% if request.user.pk == profile_user.pk and not ownership.item_id.for_sale %}
-          <a href="{% url 'recordcrate:sell_item' ownership.item_id.item_id %}" class="button">Sell this item</a>
-        {% endif %}
-      </div>
-    {% empty %}
-      <p>This user has no items in their collection.</p>
-    {% endfor %}
-  </div>
+{% include "user/_tabs.html" with tab_user=profile_user active="collection" %}
 
+<header class="page-header">
+  <h1>{% if is_self %}Your collection{% else %}{{ profile_user.username }}'s collection{% endif %}</h1>
+  <p class="result-count">{{ collection_items|length }} record{{ collection_items|length|pluralize }}</p>
+</header>
+
+<div class="listings-grid">
+  {% for ownership in collection_items %}
+    {% with item=ownership.item %}
+    <article class="listing-card">
+      <div class="cover" aria-hidden="true"><span>{{ item.release.title|default:"?"|first|upper }}</span></div>
+      <div class="card-body">
+        <h2><a href="{% url 'recordcrate:item_detail' item.item_id %}">{{ item.release.title|default:"Untitled" }}</a></h2>
+        <p class="artist">{{ item.release.artist|default:"Unknown artist" }}</p>
+        <p class="meta">
+          {{ item.physical_format }} · {{ item.release.year|default:"—" }}
+        </p>
+      </div>
+      {% if is_self %}
+        <div class="card-actions">
+          {% if item.for_sale %}
+            <span class="status status-pending">Listed for sale</span>
+          {% else %}
+            <a class="button button-secondary" href="{% url 'recordcrate:sell_item' item.item_id %}">Sell</a>
+          {% endif %}
+        </div>
+      {% endif %}
+    </article>
+    {% endwith %}
+  {% empty %}
+    <p class="empty-state">No records in this collection yet.</p>
+  {% endfor %}
+</div>
 {% endblock %}

@@ -3,45 +3,41 @@
 {% block title %}Home{% endblock %}
 
 {% block content %}
-<section class="home-search">
-  <div class="search-row">
-    <form method="get" action="{% url 'recordcrate:listings' %}">
-      <input type="text" name="q" placeholder="Search artists, titles, labels...">
-      <button type="submit">Go</button>
-    </form>
-    <a class="random-button" href="{% url 'recordcrate:random_release' %}">Random</a>
-  </div>
+<section class="hero">
+  <p class="eyebrow">Physical media marketplace</p>
+  <h1>Find your next record.</h1>
+  <p class="lead">Browse releases, buy copies from other collectors, and list the records you no longer need.</p>
+  <form method="get" action="{% url 'recordcrate:listings' %}" class="hero-search">
+    <label class="visually-hidden" for="hero-q">Search</label>
+    <input id="hero-q" type="search" name="q" placeholder="Search artists, titles, labels…">
+    <button type="submit">Search listings</button>
+    <a class="button button-secondary" href="{% url 'recordcrate:random_release' %}">Surprise me</a>
+  </form>
 </section>
 
-<div class="home-columns">
-  <section class="recent">
-    <h2>Releases recently added to the database</h2>
+<section class="panel">
+  <div class="section-head">
+    <h2>Recently added releases</h2>
+    <a href="{% url 'recordcrate:releases' %}">View all →</a>
+  </div>
+  <div class="table-wrap">
     <table>
       <thead>
-        <tr>
-          <th>Title</th>
-          <th>Artist</th>
-          <th>Format</th>
-          <th>Year</th>
-        </tr>
+        <tr><th>Title</th><th>Artist</th><th>Format</th><th class="num">Year</th></tr>
       </thead>
       <tbody>
         {% for release in recent_releases %}
         <tr>
-          <td>
-            <a href="{% url 'recordcrate:release_detail' release.release_id %}">
-              {{ release.title }}
-            </a>
-          </td>
+          <td><a href="{% url 'recordcrate:release_detail' release.release_id %}">{{ release.title }}</a></td>
           <td>{{ release.artist|default:"Unknown" }}</td>
-          <td>{{ release.media_format }}</td>
-          <td>{{ release.year|default:"—" }}</td>
+          <td>{{ release.media_format|default:"—" }}</td>
+          <td class="num">{{ release.year|default:"—" }}</td>
         </tr>
         {% empty %}
-        <tr><td colspan="4">Nothing listed yet.</td></tr>
+        <tr><td colspan="4" class="empty-state">Nothing listed yet.</td></tr>
         {% endfor %}
       </tbody>
     </table>
-  </section>
-</div>
-{% endblock %}}
+  </div>
+</section>
+{% endblock %}

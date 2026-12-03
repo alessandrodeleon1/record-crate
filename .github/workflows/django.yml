@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Test (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.14"]
+
+    services:
+      # MariaDB 11.4 instead of MySQL 8.0: Django 6.1 requires MySQL 8.4+, and
+      # MariaDB avoids MySQL 8.4's caching_sha2_password auth setup in CI.
+      # The app code is the same MySQL backend (ENGINE: mysql).
+      database:
+        image: mariadb:11.4
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: recordcrate
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    env:
+      # The app reads these from the environment (see mysite/settings.py).
+      # Use 127.0.0.1, not "localhost": mysqlclient treats "localhost" as a
+      # Unix socket path, which doesn't exist on the runner.
+      DB_HOST: 127.0.0.1
+      DB_PORT: "3306"
+      DB_NAME: recordcrate
+      DB_USER: root
+      DB_PASSWORD: root
+      DJANGO_SECRET_KEY: ci-only-not-a-secret
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install MySQL client headers (needed to build mysqlclient)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y default-libmysqlclient-dev build-essential pkg-config
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Check for missing migrations
+        run: python manage.py makemigrations --check --dry-run
+
+      - name: Run tests
+        run: python manage.py test recordcrate --verbosity 2

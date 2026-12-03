@@ -47,15 +47,15 @@ def make_copy(context, title, fmt, username, for_sale, price):
 
 # ---------------------------------------------------------------- given
 
-@given("the catalogue is empty")
-def step_empty_catalogue(context):
+@given("the catalog is empty")
+def step_empty_catalog(context):
     # Each scenario starts with an empty database, so nothing to do.
     pass
 
 
 @given('a release "{title}" by "{artist}"')
 def step_release(context, title, artist):
-    Release.objects.create(title=title, artist=artist, year=2000)
+    Release.objects.get_or_create(title=title, artist=artist, year=2000)
 
 
 @given('a user named "{username}"')

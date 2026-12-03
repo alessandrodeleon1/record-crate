@@ -1,60 +1,78 @@
 {% extends "base.html" %}
 
+{% block title %}Order #{{ order.pk }}{% endblock %}
+
 {% block content %}
-<nav class="breadcrumb">
-  <a href="{% url 'recordcrate:homepage' %}">Home</a> &rsaquo;
-  <span>Orders of User #{{ profile_user.user_id }}</span>
+{% include "user/_tabs.html" with tab_user=user active="orders" %}
+
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="{% url 'recordcrate:order_list' user.pk %}">Orders</a> <span aria-hidden="true">/</span>
+  <span>Order #{{ order.pk }}</span>
 </nav>
 
-<section class="orders">
-  <h1>Orders of User #{{ profile_user.user_id }}</h1>
+<header class="page-header">
+  <div>
+    <h1>Order #{{ order.pk }}</h1>
+    <p><span class="status status-{{ order.shipping_status }}">{{ order.get_shipping_status_display }}</span></p>
+  </div>
 
-  <h2>Placed by this user</h2>
-  {% if placed_orders %}
-    <table>
-      <thead>
-        <tr>
-          <th>Order</th>
-          <th>Status</th>
-          <th>Shipping address</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for order in placed_orders %}
-        <tr>
-          <td><a href="{% url 'recordcrate:order_detail' order.order_id %}">#{{ order.order_id }}</a></td>
-          <td>{{ order.shipping_status }}</td>
-          <td>{{ order.shipping_address }}</td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  {% else %}
-    <p class="empty">No placed orders.</p>
+  {% if is_seller and order.shipping_status == "pending" %}
+    <form method="post" action="{% url 'recordcrate:update_order_status' order.pk %}">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="ship">
+      <button type="submit">Mark as shipped</button>
+    </form>
+  {% elif is_buyer and order.shipping_status == "shipped" %}
+    <form method="post" action="{% url 'recordcrate:update_order_status' order.pk %}">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="arrive">
+      <button type="submit">I received this order</button>
+    </form>
   {% endif %}
+</header>
 
-  <h2>Received by this user</h2>
-  {% if received_orders %}
-    <table>
-      <thead>
-        <tr>
-          <th>Order</th>
-          <th>Status</th>
-          <th>Shipping address</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for order in received_orders %}
-        <tr>
-          <td><a href="{% url 'recordcrate:order_detail' order.order_id %}">#{{ order.order_id }}</a></td>
-          <td>{{ order.shipping_status }}</td>
-          <td>{{ order.shipping_address }}</td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  {% else %}
-    <p class="empty">No received orders.</p>
-  {% endif %}
-</section>
+<div class="progress" aria-label="Order progress">
+  {% for step in steps %}
+    <div class="step {% if step.done %}is-done{% endif %} {% if step.current %}is-current{% endif %}">
+      <span class="step-dot"></span>
+      <span class="step-label">{{ step.label }}</span>
+    </div>
+  {% endfor %}
+</div>
+
+<div class="detail-grid">
+  <section class="panel">
+    <h2>Items</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Record</th><th>Format</th><th class="num">Price</th></tr></thead>
+        <tbody>
+          {% for line in line_items %}
+          <tr>
+            <td>
+              <a href="{% url 'recordcrate:item_detail' line.item.item_id %}">{{ line.item.release.title|default:"Untitled" }}</a>
+              <div class="subtle small">{{ line.item.release.artist|default:"" }}</div>
+            </td>
+            <td>{{ line.item.physical_format }}</td>
+            <td class="num">${{ line.item.price|default:"—" }}</td>
+          </tr>
+          {% endfor %}
+          <tr class="total-row">
+            <td colspan="2">Total</td>
+            <td class="num">${{ total|floatformat:2 }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <aside class="panel">
+    <h2>Details</h2>
+    <dl class="meta-stack">
+      <div><dt>Buyer</dt><dd>{{ order.placed_by.username|default:"a deleted user" }}</dd></div>
+      <div><dt>Seller</dt><dd>{{ order.received_by.username|default:"a deleted user" }}</dd></div>
+      <div><dt>Ship to</dt><dd>{{ order.shipping_address|default:"—" }}</dd></div>
+    </dl>
+  </aside>
+</div>
 {% endblock %}

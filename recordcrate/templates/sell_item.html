@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}Sell {{ item.release.title|default:"item" }}{% endblock %}
+
+{% block content %}
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="{% url 'recordcrate:my_collection' request.user.pk %}">Collection</a> <span aria-hidden="true">/</span>
+  <span>Sell</span>
+</nav>
+
+<div class="form-card">
+  <p class="eyebrow">{{ item.physical_format }}</p>
+  <h1>Sell {{ item.release.title|default:"this copy" }}</h1>
+
+  <form method="post" class="stacked-form">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="form-actions">
+      <button type="submit">List for sale</button>
+      <a class="clear-link" href="{% url 'recordcrate:my_collection' request.user.pk %}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

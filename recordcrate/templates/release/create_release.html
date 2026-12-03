@@ -1,12 +1,19 @@
-{% extends 'base.html' %}
+{% extends "base.html" %}
+
+{% block title %}Add release{% endblock %}
 
 {% block content %}
+<div class="form-card">
+  <p class="eyebrow">Catalog</p>
+  <h1>Add a release</h1>
+  <p class="subtle">Add a title to the catalog. You can add copies to your collection afterwards.</p>
 
-    <h1>Create a release</h1>
-    <form action="{% url 'recordcrate:create_release' %}" method="POST">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit">Submit</button>
-    </form>
-
+  <form method="post" class="stacked-form">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="form-actions">
+      <button type="submit">Create release</button>
+    </div>
+  </form>
+</div>
 {% endblock %}

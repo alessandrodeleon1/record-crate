@@ -1,0 +1,15 @@
+{# Profile section navigation. Include with: tab_user=<user>, active=<name> #}
+<nav class="tabs" aria-label="Profile sections">
+  <a class="tab {% if active == 'profile' %}is-active{% endif %}" href="{% url 'recordcrate:user_profile' tab_user.pk %}"
+     {% if active == 'profile' %}aria-current="page"{% endif %}>Overview</a>
+  <a class="tab {% if active == 'listings' %}is-active{% endif %}" href="{% url 'recordcrate:my_listings' tab_user.pk %}"
+     {% if active == 'listings' %}aria-current="page"{% endif %}>Listings</a>
+  <a class="tab {% if active == 'collection' %}is-active{% endif %}" href="{% url 'recordcrate:my_collection' tab_user.pk %}"
+     {% if active == 'collection' %}aria-current="page"{% endif %}>Collection</a>
+  {% if request.user.pk == tab_user.pk %}
+    <a class="tab {% if active == 'cart' %}is-active{% endif %}" href="{% url 'recordcrate:cart' %}"
+       {% if active == 'cart' %}aria-current="page"{% endif %}>Cart</a>
+    <a class="tab {% if active == 'orders' %}is-active{% endif %}" href="{% url 'recordcrate:order_list' tab_user.pk %}"
+       {% if active == 'orders' %}aria-current="page"{% endif %}>Orders</a>
+  {% endif %}
+</nav>
