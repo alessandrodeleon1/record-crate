@@ -64,5 +64,6 @@ jobs:
         run: python manage.py makemigrations --check --dry-run
 
       - name: Run tests
-        run: python manage.py test recordcrate --verbosity 2
-        run: python manage.py behave --quiet
+        run: | 
+          python manage.py test recordcrate --verbosity 2
+          python manage.py behave --quiet
