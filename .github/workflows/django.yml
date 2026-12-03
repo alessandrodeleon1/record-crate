@@ -65,3 +65,4 @@ jobs:
 
       - name: Run tests
         run: python manage.py test recordcrate --verbosity 2
+        run: python manage.py behave --quiet

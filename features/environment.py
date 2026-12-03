@@ -1,5 +1,6 @@
 from django.test import Client
-from recordcrate.models import AuthUser, Item, Order_Item, Orders, Owns, Release
+from django.contrib.auth.models import User as AuthUser
+from recordcrate.models import Item, Order_Item, Orders, Owns, Release
 
 
 def clear_database():
