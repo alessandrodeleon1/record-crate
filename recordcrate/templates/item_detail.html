@@ -30,17 +30,18 @@
     {% endif %}
 
     <div class="card-actions">
-      {% if not item.for_sale %}
+      {% if not item.for_sale and not is_owner %}
         <p class="empty-state">This copy isn't currently for sale.</p>
       {% elif not user.is_authenticated %}
         <a class="button" href="{% url 'recordcrate:login' %}">Log in to buy</a>
       {% elif is_owner %}
         <p class="subtle">You own this copy.</p>
-        <form method="post" action="{% url 'recordcrate:unlist_item' item.item_id %}">
+        <a class="sell-button" href="{% url 'recordcrate:sell_item' item.item_id %}"><button>Sell</button></a>
+        <form method="post" action="{% url 'recordcrate:sell_item' item.item_id %}">
           {% csrf_token %}
           <input type="hidden" name="next" value="{{ request.get_full_path }}">
           <button type="submit" class="button-secondary">Unlist</button>
-        </form>
+        </form>      
       {% elif in_cart %}
         <a class="button button-secondary" href="{% url 'recordcrate:cart' %}">In cart · View cart</a>
       {% else %}
