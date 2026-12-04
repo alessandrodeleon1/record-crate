@@ -476,6 +476,33 @@ def my_listings(request, user_id):
         },
     )
 
+@login_required
+@require_POST
+def remove_from_collection(request, user_id, item_id):
+    _require_self(request, user_id)
+
+    item = get_object_or_404(
+        Item,
+        item_id=item_id,
+        ownerships__owner=request.user,
+    )
+
+    if item.for_sale:
+        messages.error(request, "Unlist this item before deleting it.")
+        return _redirect_back(
+            request,
+            reverse("recordcrate:my_collection", kwargs={"user_id": user_id})
+        )
+    # delete item from database since there is no longer a user tied to it
+    item.delete()
+
+    messages.success(request, "Item removed from your collection and the database.")
+
+    return redirect(
+        "recordcrate:my_collection",
+        user_id=user_id
+    )
+
 
 # --- accounts -------------------------------------------------------------
 

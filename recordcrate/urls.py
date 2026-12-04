@@ -59,4 +59,5 @@ urlpatterns = [
     path("logout/", LogoutView.as_view(), name="logout"),
     path("profile/<int:user_id>/", views.profile, name="user_profile"),
     path("profile/<int:user_id>/collection/", views.my_collection, name="my_collection"),
+    path("profile/<int:user_id>/collection/remove/<int:item_id>/", views.remove_from_collection, name="remove_from_collection")
 ]
