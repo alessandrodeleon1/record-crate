@@ -6,6 +6,15 @@ and track orders through to delivery.
 
 Built with Django 6.1 and MySQL (SQLite works for local development and tests).
 
+## Run
+```bash
+nohup python manage.py runserver 0.0.0.0:8000
+# store logs
+nohup python manage.py runserver 0.0.0.0:8000 > server.log 2>&1 &
+# make available on the internet
+sudo tailscale funnel --bg 8000
+```
+
 ## Quick start
 
 ```bash
