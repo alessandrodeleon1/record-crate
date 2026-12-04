@@ -58,7 +58,7 @@ class Command(BaseCommand):
             release, _ = Release.objects.get_or_create(
                 title=title,
                 artist=artist,
-                defaults={"genre": genre, "year": year, "label": label, "media_format": "LP"},
+                defaults={"genre": genre, "year": year, "label": label, "media_format": "Album"},
             )
             if Item.objects.filter(release=release).exists():
                 continue  # already seeded

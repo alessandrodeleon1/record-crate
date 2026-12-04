@@ -38,12 +38,14 @@
 
       {% elif is_owner %}
         <p class="subtle">You own this copy.</p>
-
+        {% if not item.for_sale %}
         <a class="sell-button" href="{% url 'recordcrate:sell_item' item.item_id %}">
           <button type="button">Sell</button>
         </a>
+        {% endif %}
 
         {% if item.for_sale %}
+          <a class="sell-button button button-secondary" href="{% url 'recordcrate:sell_item' item.item_id %}">Edit</a>
           <form method="post" action="{% url 'recordcrate:unlist_item' item.item_id %}">
             {% csrf_token %}
             <input type="hidden" name="next" value="{{ request.get_full_path }}">
